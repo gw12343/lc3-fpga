@@ -4,28 +4,13 @@ module integration_tb;
 
     logic sys_clk;
     logic rst_n;
-    //logic[8:0] unused;
-    //logic[1:0] unused2;
 
-    logic gate_pc;
-    logic gate_alu;
-    logic gate_mdr;
-    logic gate_mar;
-    logic load_pc;
-    
 
     lc3 DUT (
         .sys_clk(sys_clk),
-        .rst_n(rst_n)//,
-       // .unused(unused)//,
-        //.unused2(unused2)
+        .rst_n(rst_n)
     );
 
-    assign gate_pc = DUT.control.store_pc;
-    assign gate_alu = DUT.control.store_alu;
-    assign gate_mdr = DUT.control.store_mdr;
-    assign gate_mar = DUT.control.store_mar_mux;
-    assign load_pc = DUT.control.load_pc;
 
 
 task automatic check_store(input logic [15:0] pc_after, input logic [15:0] expected, input string name);
@@ -291,10 +276,6 @@ endtask
     initial begin
         $dumpfile("waves.vcd");
         $dumpvars(0, integration_tb);
-        assert (gate_pc == gate_pc);
-        assert (gate_alu == gate_alu);
-        assert (gate_mdr == gate_mdr);
-        assert (gate_mar == gate_mar);
     end
 
     logic [15:0] read_val;
@@ -304,14 +285,7 @@ endtask
         sys_clk = 0;
         rst_n = 0;
         forever #5 sys_clk = ~sys_clk;
-        //assert (unused == unused) 
-        //else   $finish();
-        //assert (unused2 == unused2) 
-        //else   $finish();
-        assert (load_pc == load_pc) 
-        else   $finish();
-        assert (read_val == read_val) 
-        else   $finish();
+        assert( read_val == read_val);
     end
 
 
@@ -323,7 +297,11 @@ endtask
 
         reset_cpu(16'h3000);
         $readmemh("mem/trap_vector_table.mem", DUT.mio.ram, '0);
-        $readmemh("mem/program.mem", DUT.mio.ram, 'h3000);
+
+        // Start address is part of program.mem file
+        $readmemh("mem/program.mem", DUT.mio.ram);
+        
+        //#2500;
         run_until_halt();
 
 

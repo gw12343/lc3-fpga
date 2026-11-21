@@ -3,7 +3,7 @@
 // Gabriel West
 // gwest9@illinois.edu
 
-package lc3_interface;
+package lc3_pkg;
     
 typedef enum logic[1:0] {
     OP_ADD = 2'b00,
@@ -87,4 +87,4 @@ typedef enum logic [5:0] {
 } control_state_t;
 
 
-endpackage : lc3_interface
+endpackage : lc3_pkg

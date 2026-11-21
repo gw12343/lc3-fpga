@@ -1,3 +1,4 @@
 build/
 obj_dir/
 waves.vcd
+program/program-out.obj

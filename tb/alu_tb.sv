@@ -5,7 +5,7 @@
 
 
 
-module alu_tb import lc3_interface::*; ();
+module alu_tb import lc3_pkg::*; ();
 
 logic signed [15:0] a, b, out;
 alu_op_k op;

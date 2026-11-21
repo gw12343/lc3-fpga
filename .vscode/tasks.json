@@ -2,9 +2,9 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Verilator: Run Active Testbench",
+            "label": "LC-3: Assemble program.asm",
             "type": "shell",
-            "command": "verilator --binary --timing -Wall -y . lc3_interface.sv ${file} --top-module ${fileBasenameNoExtension}",
+            "command": "mkdir -p mem && python3 tools/lc3-asm/lc3.py program/program.asm && python3 tools/obj2mem.py program/program-out.obj mem/program.mem",
             "group": "build",
             "presentation": {
                 "reveal": "always",
@@ -14,9 +14,32 @@
             "problemMatcher": []
         },
         {
-            "label": "Verilator: Run Active Testbench with Waveforms",
+            "label": "Select Testbench",
             "type": "shell",
-            "command": "rm -f waves.vcd && verilator --timing --binary --trace -Wall -y . lc3_interface.sv ${file} --top-module ${fileBasenameNoExtension} && ./obj_dir/V${fileBasenameNoExtension} && code -r waves.vcd",
+            "command": "tools/run_tb.sh select",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Verilator: Run Testbench",
+            "type": "shell",
+            "command": "tools/run_tb.sh run ${relativeFile}",
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Verilator: Run Testbench with Waveforms",
+            "type": "shell",
+            "command": "tools/run_tb.sh waves ${relativeFile}",
             "group": {
                 "kind": "build",
                 "isDefault": true
@@ -26,7 +49,10 @@
                 "panel": "new",
                 "clear": true
             },
-            "problemMatcher": []
+            "problemMatcher": [],
+            "dependsOn": [
+                "LC-3: Assemble program.asm"
+            ]
         }
     ]
 }

@@ -4,7 +4,7 @@
 // gwest9@illinois.edu
 
 module control_fsm 
-    import lc3_interface::*;
+    import lc3_pkg::*;
 (
     input logic sys_clk,
     input logic rst_n,

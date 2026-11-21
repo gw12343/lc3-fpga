@@ -5,7 +5,7 @@
 
 
 module alu 
-    import lc3_interface::*;
+    import lc3_pkg::*;
 #(
     parameter int unsigned DATA_SIZE = 16
 )(

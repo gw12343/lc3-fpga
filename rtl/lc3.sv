@@ -4,7 +4,7 @@
 // gwest9@illinois.edu
 
 module lc3 
-    import lc3_interface::*;
+    import lc3_pkg::*;
 #(
     parameter int unsigned BUS_WIDTH = 16,
     parameter int unsigned ADDRESS_SIZE = 16

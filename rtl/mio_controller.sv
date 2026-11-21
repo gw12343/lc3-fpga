@@ -37,15 +37,33 @@ logic [DATA_SIZE-1:0] ram_out;
 
 logic [ADDRESS_SIZE-1:0] mar_reg;
 logic [DATA_SIZE-1:0] mdr_mux_out;
+logic [DATA_SIZE-1:0] in_mux_out;
 
 mem_state_t curr_state = S_IDLE;
 mem_state_t next_state;
+
+logic ram_selected_enable;
+
+io_interface io_int (
+    .sys_clk     (sys_clk),
+    .rst_n       (rst_n),
+    .addr        (mar_reg),
+    .mdr_val     (mdr_reg),
+    .MEM_OUT     (ram_out),
+
+    .control_mio (mio_enable),
+    .control_w_nr(w_nr),
+
+    .MEM_MUX_OUT (in_mux_out),
+    .mem_en      (ram_selected_enable)
+);
+
 
 always_comb begin
     // Select MDR source
     unique case (mio_enable)
         1'b0: mdr_mux_out = BUS_IN;
-        1'b1: mdr_mux_out = ram_out;
+        1'b1: mdr_mux_out = in_mux_out;
     endcase
 end
 
@@ -86,7 +104,7 @@ always_ff @(posedge sys_clk or negedge rst_n) begin
         end
         
 
-        if (load_mdr && (!mio_enable || ready)) begin
+        if (load_mdr && (!ram_selected_enable || ready)) begin
             mdr_reg <= mdr_mux_out;
         end
 
