@@ -34,6 +34,7 @@ logic load_kbsr;
 logic load_dsr;
 logic load_ddr;
 logic[1:0] in_mux_s;
+logic read_kbdr;
 
 mem_map mmio (
     .addr        (addr),
@@ -43,8 +44,20 @@ mem_map mmio (
     .load_dsr    (load_dsr),
     .load_ddr    (load_ddr),
     .mem_en      (mem_en),
-    .in_mux_s    (in_mux_s)
+    .in_mux_s    (in_mux_s),
+    .read_kbdr (read_kbdr)
 );
+
+//TODO uart implementation
+logic disp_done;  // input
+logic disp_valid; // output 
+
+logic kb_valid;       //input
+logic[6:0] kb_key_in; // input
+
+assign disp_done = 0;
+
+
 
 always_comb begin
     unique case (in_mux_s)
@@ -56,22 +69,45 @@ always_comb begin
 
     // hide warning
     assert (DDR == DDR);
+    assert (disp_valid == disp_valid); 
+    assert (disp_done == disp_done);
 end
-
 
 always_ff @(posedge sys_clk or negedge rst_n) begin
     if(!rst_n) begin
         KBDR <= 0;
         KBSR <= 0;
         DDR <= 0;
-        DSR <= 0;
+        DSR <= 16'h8000;
+        disp_valid <= 1'b0;
     end else begin
+        disp_valid <= 1'b0;
+
+        // only interrupt bits writable
         if(load_kbsr)
-            KBSR <= mdr_val;
+             KBSR[14] <= mdr_val[14];
         if(load_dsr)
-            DSR <= mdr_val;
-        if(load_ddr)
+            DSR[14] <= mdr_val[14]; 
+
+
+        // read or accept new key
+        if(kb_valid) begin
+            KBDR <= {9'b0, kb_key_in}; // accept ascii value
+            KBSR[15] <= 1;    
+        end else if(read_kbdr) begin
+            KBSR[15] <= 0;
+        end
+
+
+        if(load_ddr && DSR[15])begin
             DDR <= mdr_val;
+            DSR[15] <= 0;
+            disp_valid <= 1;
+        end
+
+        if (disp_done)
+            DSR[15] <= 1;
+    
     end
 end
 

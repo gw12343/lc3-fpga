@@ -1,15 +1,32 @@
-        .ORIG x3000
+        .ORIG x0400
 
-        LD   R1, PTR        ; R1 = xFE06 (DDR)
-        LEA  R2, STR1        ; R2 = address of string
-LOOP    LDR  R0, R2, #0     ; R0 = next char
-        BRz  DONE           ; null terminator -> finish
-        STR  R0, R1, #0     ; write char to DDR
-        ADD  R2, R2, #1     ; src++
-        BRnzp LOOP
-DONE    HALT                ; TRAP x25
+;-------------------------------------------------
+; Subroutine: GETC_IMPL
+;-------------------------------------------------
+GETC_IMPL
+        LD   R2, KBSR_REG
+        LD   R4, KBDR_REG
+LOOP    LDR  R3, R2, #0 ; load status
+        BRzp LOOP
+        LDR  R3, R4, #0 ; load char
+        JMP R7
+        HALT
 
-PTR     .FILL xFE06
-STR1     .STRINGZ "HELLO WORLD!"
+KBSR_REG     .FILL xFE00 ; negative when another char present
+KBDR_REG     .FILL xFE02 ; last char typed
+DSR_REG     .FILL xFE04 ; negative when ready
+DDR_REG     .FILL xFE06 ; ascii to be printed
+
+PADD
+        .BLKW 11261
+        
+ ; .ORIG x3000
+
+        TRAP x20
+
+        AND R5, R5, #0
+        ADD R5, R5, R3
+
+        HALT
 
         .END

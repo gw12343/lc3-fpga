@@ -17,6 +17,8 @@ module mem_map
     output logic load_ddr,
     output logic mem_en,
 
+    output logic read_kbdr,
+
     output logic[1:0] in_mux_s
 );
 
@@ -26,8 +28,17 @@ module mem_map
     localparam logic [1:0] MUX_MEM = 2'b11;
 
 
+    localparam logic [ADDRESS_SIZE-1:0] KBSR_ADDR = ADDRESS_SIZE'('hfe00);
+    localparam logic [ADDRESS_SIZE-1:0] KBDR_ADDR = ADDRESS_SIZE'('hfe02);
+    localparam logic [ADDRESS_SIZE-1:0] DSR_ADDR = ADDRESS_SIZE'('hfe04);
+    localparam logic [ADDRESS_SIZE-1:0] DDR_ADDR = ADDRESS_SIZE'('hfe06);
+
+
     // Select between 
     always_comb begin
+        read_kbdr = control_mio && !control_w_nr && (addr == KBDR_ADDR);
+
+
         if(!control_mio) begin
             load_kbsr = '0;
             load_dsr = '0;
@@ -35,28 +46,28 @@ module mem_map
             mem_en = '0;
             in_mux_s = '0;
         end else begin
-            if(addr == ADDRESS_SIZE'('hfe00)) begin
+            if(addr == KBSR_ADDR) begin
                 load_kbsr = control_w_nr;
                 load_dsr  = '0;
                 load_ddr  = '0;
                 mem_en    = '0;
 
                 in_mux_s = MUX_KBSR;
-            end else if(addr == ADDRESS_SIZE'('hfe02)) begin
+            end else if(addr == KBDR_ADDR) begin
                 load_kbsr = '0;
                 load_dsr  = '0;
                 load_ddr  = '0;
                 mem_en    = '0;
                 
                 in_mux_s = MUX_KBDR;
-            end else if(addr == ADDRESS_SIZE'('hfe04)) begin
+            end else if(addr == DSR_ADDR) begin
                 load_kbsr = '0;
                 load_dsr  = control_w_nr;
                 load_ddr  = '0;
                 mem_en    = '0;
                 
                 in_mux_s = MUX_DSR;
-            end else if(addr == ADDRESS_SIZE'('hfe06)) begin
+            end else if(addr == DDR_ADDR) begin
                 load_kbsr = '0;
                 load_dsr  = '0;
                 load_ddr  = control_w_nr;

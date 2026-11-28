@@ -81,11 +81,6 @@ task automatic run_cycles(input int n);
     repeat (n) @(posedge sys_clk);
 endtask
 
-task automatic run_until_halt();
-    while (DUT.pc.PC_OUT != 'h9926) begin
-        @(posedge sys_clk);
-    end
-endtask
 
 task automatic test_jsr;
     reset_cpu(16'h3000);
@@ -298,25 +293,17 @@ endtask
         reset_cpu(16'h3000);
         $readmemh("mem/trap_vector_table.mem", DUT.mio.ram, '0);
 
-        // Start address is part of program.mem file
-        $readmemh("mem/program.mem", DUT.mio.ram);
-        
-        //#2500;
-        run_until_halt();
 
-
-        // test_st_all();
-        // test_jmp();
-        // test_jsr();
-        // test_jsrr();
-        // test_lea();
-        // test_ld();
-        // test_ldr();
-        // test_ldi();
-        // test_br();
-        // test_long_program();
-
-        
+        test_st_all();
+        test_jmp();
+        test_jsr();
+        test_jsrr();
+        test_lea();
+        test_ld();
+        test_ldr();
+        test_ldi();
+        test_br();
+        test_long_program();
 
 
         $finish();
