@@ -39,7 +39,13 @@ module simulate_tb;
         forever #5 sys_clk = ~sys_clk;
     end
 
+    task automatic type_key(logic[6:0] key);
+        DUT.mio.io_int.kb_key_in = key;
+        DUT.mio.io_int.kb_valid = 1;
+        #10
+        DUT.mio.io_int.kb_valid = 0;
 
+    endtask
  
 
     initial begin
@@ -56,12 +62,16 @@ module simulate_tb;
 
 
         #1200
-        //DUT.mio.io_int.KBDR = "H";
-        //DUT.mio.io_int.KBSR = 16'b1000000000000000;
-        DUT.mio.io_int.kb_key_in = 7'("A");
-        DUT.mio.io_int.kb_valid = 1;
-        #10
-        DUT.mio.io_int.kb_valid = 0;
+
+        type_key(7'("A"));
+        #5000
+        type_key(7'("B"));
+         #5000
+        type_key(7'("B"));
+         #5000
+        type_key(7'("A"));
+         #5000
+        type_key(7'("\n"));
 
         run_until_halt();
 

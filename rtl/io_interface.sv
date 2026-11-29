@@ -49,13 +49,9 @@ mem_map mmio (
 );
 
 //TODO uart implementation
-logic disp_done;  // input
-logic disp_valid; // output 
 
 logic kb_valid;       //input
 logic[6:0] kb_key_in; // input
-
-assign disp_done = 0;
 
 
 
@@ -69,8 +65,6 @@ always_comb begin
 
     // hide warning
     assert (DDR == DDR);
-    assert (disp_valid == disp_valid); 
-    assert (disp_done == disp_done);
 end
 
 always_ff @(posedge sys_clk or negedge rst_n) begin
@@ -79,13 +73,16 @@ always_ff @(posedge sys_clk or negedge rst_n) begin
         KBSR <= 0;
         DDR <= 0;
         DSR <= 16'h8000;
-        disp_valid <= 1'b0;
     end else begin
-        disp_valid <= 1'b0;
+
+        if(!DSR[15] && !load_ddr) begin
+            $display("%c", 8'(DDR));
+            DSR[15] <= 1;
+        end
 
         // only interrupt bits writable
         if(load_kbsr)
-             KBSR[14] <= mdr_val[14];
+            KBSR[14] <= mdr_val[14];
         if(load_dsr)
             DSR[14] <= mdr_val[14]; 
 
@@ -102,11 +99,7 @@ always_ff @(posedge sys_clk or negedge rst_n) begin
         if(load_ddr && DSR[15])begin
             DDR <= mdr_val;
             DSR[15] <= 0;
-            disp_valid <= 1;
         end
-
-        if (disp_done)
-            DSR[15] <= 1;
     
     end
 end
